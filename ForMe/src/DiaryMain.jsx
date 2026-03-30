@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import './DiaryMain.css';
+import { questionDB } from './questions'; // 질문 DB 임포트 필수!
 
 const DiaryMain = ({ userName, onLogout }) => {
   const [date, setDate] = useState(new Date());
@@ -12,7 +13,7 @@ const DiaryMain = ({ userName, onLogout }) => {
   });
 
   const [diaryData, setDiaryData] = useState({
-    weather: '', emotion: '', questions: ['', '', ''],
+    weather: '', emotion: '', selectedQuestion: '', answer: '',
     image: null, timeLine: '', summary: '', tags: []
   });
 
@@ -27,8 +28,12 @@ const DiaryMain = ({ userName, onLogout }) => {
     if (savedDiaries[dateKey]) {
       setDiaryData(savedDiaries[dateKey]);
     } else {
+      const allQuestions = Object.values(questionDB).flat();
+      const randomIndex = Math.floor(Math.random() * allQuestions.length);
+      const newQuestion = allQuestions[randomIndex];
+
       setDiaryData({
-        weather: '', emotion: '', questions: ['', '', ''],
+        weather: '', emotion: '', selectedQuestion: newQuestion, answer: '',
         image: null, timeLine: '', summary: '', tags: []
       });
     }
@@ -62,7 +67,20 @@ const DiaryMain = ({ userName, onLogout }) => {
     return { level, currentExp, stage };
   };
 
+  // 리포트 데이터 계산 로직
+  const getReportData = () => {
+    const diaries = Object.values(savedDiaries);
+    const totalCount = diaries.length;
+    const emotions = diaries.map(d => d.emotion).filter(Boolean);
+    const mostCommonEmotion = emotions.sort((a,b) =>
+          emotions.filter(v => v===a).length - emotions.filter(v => v===b).length
+    ).pop() || "아직 없음";
+
+    return { totalCount, mostCommonEmotion };
+  };
+
   const { level, currentExp, stage } = getPetInfo();
+  const { totalCount, mostCommonEmotion } = getReportData();
   const weatherIcons = ['☀️', '☁️', '☔', '❄️', '⚡'];
   const emotionIcons = ['😊', '🥰', '😭', '😡', '😴', '🤔'];
 
@@ -88,6 +106,17 @@ const DiaryMain = ({ userName, onLogout }) => {
               <span>{currentExp}/100</span>
             </div>
           </div>
+
+          {/* 분석 리포트 버튼 */}
+          <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+            <button 
+              className="report-btn" 
+              onClick={() => setStep(100)}
+              style={{ padding: '10px 20px', borderRadius: '20px', border: 'none', backgroundColor: '#6c5ce7', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}
+            >
+              일기 분석 리포트 보기
+            </button>
+          </div>
           
           <div className="calendar-box">
             <Calendar onChange={setDate} value={date} 
@@ -107,7 +136,30 @@ const DiaryMain = ({ userName, onLogout }) => {
             )}
           </div>
         </>
+      ) : step === 100 ? (
+        /* 리포트 화면 (step 100) */
+        <div className="step-container report-view">
+          <div className="step-header">
+            <h3>일기 분석 리포트</h3>
+            <button className="close-btn" onClick={() => setStep(0)}>X</button>
+          </div>
+          <div className="step-content" style={{ textAlign: 'center' }}>
+            <div className="report-card" style={{ background: '#fff', padding: '20px', borderRadius: '15px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+              <h4>"{userName}"님의 기록 요약</h4>
+              <hr />
+              <p>📅 총 작성한 일기: <strong>{totalCount}개</strong></p>
+              <p> 최근 자주 느낀 감정: <span style={{fontSize: '24px'}}>{mostCommonEmotion}</span></p>
+              <div style={{ marginTop: '20px', padding: '10px', backgroundColor: '#f1f2f6', borderRadius: '10px' }}>
+                <p style={{ fontSize: '14px', color: '#666' }}>
+                  {totalCount > 0 ? "꾸준히 기록하는 모습이 멋져요! 🚀" : "첫 일기를 작성하고 분석을 시작해보세요!"}
+                </p>
+              </div>
+            </div>
+            <button className="finish-btn" style={{ marginTop: '20px' }} onClick={() => setStep(0)}>메인으로 돌아가기</button>
+          </div>
+        </div>
       ) : (
+        /* 일기 작성 단계 (step 1 ~ 6) */
         <div className="step-container">
           <div className="step-header">
             <span>{step} / 6 단계</span>
@@ -116,14 +168,13 @@ const DiaryMain = ({ userName, onLogout }) => {
 
           {step === 1 && (
             <div className="step-content">
-              <h3>오늘의 날씨</h3>
+              <h3>오늘의 날씨 & 감정</h3>
               <div className="emoji-group">
                 {weatherIcons.map(icon => (
                   <button key={icon} className={`emoji-btn ${diaryData.weather === icon ? 'active' : ''}`}
                     onClick={() => setDiaryData({...diaryData, weather: icon})}>{icon}</button>
                 ))}
               </div>
-              <h3>오늘의 감정</h3>
               <div className="emoji-group">
                 {emotionIcons.map(icon => (
                   <button key={icon} className={`emoji-btn ${diaryData.emotion === icon ? 'active' : ''}`}
@@ -139,11 +190,14 @@ const DiaryMain = ({ userName, onLogout }) => {
           {step === 2 && (
             <div className="step-content">
               <h3>오늘의 질문</h3>
-              <p>1. 오늘 가장 나를 웃게 만든 것은?</p>
-              <textarea value={diaryData.questions[0]} onChange={(e)=> {
-                let q = [...diaryData.questions]; q[0] = e.target.value;
-                setDiaryData({...diaryData, questions: q});
-              }} />
+              <div className="question-display" style={{ background: '#f8f9fa', padding: '15px', borderRadius: '10px', marginBottom: '15px', borderLeft: '5px solid #6c5ce7' }}>
+                <p style={{ margin: 0, fontWeight: 'bold' }}>Q. {diaryData.selectedQuestion}</p>
+              </div>
+              <textarea 
+                placeholder="답변을 입력해 주세요!"
+                value={diaryData.answer} 
+                onChange={(e)=> setDiaryData({...diaryData, answer: e.target.value})} 
+              />
               <div className="nav-btns">
                 <button onClick={() => setStep(1)}>이전</button>
                 <button onClick={() => setStep(3)}>다음</button>
