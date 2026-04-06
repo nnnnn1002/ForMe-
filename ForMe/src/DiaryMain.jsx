@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import './DiaryMain.css';
-import { questionDB } from './questions'; // 질문 DB 임포트 필수!
+import { questionDB } from './questions'; 
 
 const DiaryMain = ({ userName, onLogout }) => {
   const [date, setDate] = useState(new Date());
@@ -12,10 +12,23 @@ const DiaryMain = ({ userName, onLogout }) => {
     return Number(localStorage.getItem('petExp')) || 0;
   });
 
-  const [diaryData, setDiaryData] = useState({
-    weather: '', emotion: '', selectedQuestion: '', answer: '',
-    image: null, timeLine: '', summary: '', tags: []
-  });
+  // 1. 초기 데이터 구조 설정
+  const initialDiaryData = {
+    weather: '', 
+    emotion: '', 
+    selectedQuestion: '', 
+    answer: '',
+    image: null, 
+    timeLine: {
+      period1: { menu: '', place: '' }, // 기상 후 6시간
+      period2: { menu: '', place: '' }, // 기상 후 12시간
+      period3: { menu: '', place: '' }  // 기상 후 18시간
+    },
+    summary: '', 
+    tags: []
+  };
+
+  const [diaryData, setDiaryData] = useState(initialDiaryData);
 
   const [savedDiaries, setSavedDiaries] = useState(() => {
     const saved = localStorage.getItem('myDiaries');
@@ -24,17 +37,28 @@ const DiaryMain = ({ userName, onLogout }) => {
 
   const dateKey = date.toLocaleDateString();
 
+  // 2. 데이터 불러오기 및 구조 동기화
   useEffect(() => {
     if (savedDiaries[dateKey]) {
-      setDiaryData(savedDiaries[dateKey]);
+      const savedData = savedDiaries[dateKey];
+      
+      // 기존 구형 데이터가 있을 경우를 대비한 방어 코드
+      const formattedTimeLine = (savedData.timeLine && savedData.timeLine.period1)
+        ? savedData.timeLine
+        : initialDiaryData.timeLine;
+
+      setDiaryData({
+        ...savedData,
+        timeLine: formattedTimeLine
+      });
     } else {
       const allQuestions = Object.values(questionDB).flat();
       const randomIndex = Math.floor(Math.random() * allQuestions.length);
       const newQuestion = allQuestions[randomIndex];
 
       setDiaryData({
-        weather: '', emotion: '', selectedQuestion: newQuestion, answer: '',
-        image: null, timeLine: '', summary: '', tags: []
+        ...initialDiaryData,
+        selectedQuestion: newQuestion
       });
     }
   }, [date, savedDiaries, dateKey]);
@@ -67,7 +91,6 @@ const DiaryMain = ({ userName, onLogout }) => {
     return { level, currentExp, stage };
   };
 
-  // 리포트 데이터 계산 로직
   const getReportData = () => {
     const diaries = Object.values(savedDiaries);
     const totalCount = diaries.length;
@@ -83,6 +106,20 @@ const DiaryMain = ({ userName, onLogout }) => {
   const { totalCount, mostCommonEmotion } = getReportData();
   const weatherIcons = ['☀️', '☁️', '☔', '❄️', '⚡'];
   const emotionIcons = ['😊', '🥰', '😭', '😡', '😴', '🤔'];
+
+  // 타임라인 입력 업데이트 함수
+  const handleTimelineChange = (period, field, value) => {
+    setDiaryData({
+      ...diaryData,
+      timeLine: {
+        ...diaryData.timeLine,
+        [period]: {
+          ...diaryData.timeLine[period],
+          [field]: value
+        }
+      }
+    });
+  };
 
   return (
     <div className="main-container">
@@ -107,13 +144,8 @@ const DiaryMain = ({ userName, onLogout }) => {
             </div>
           </div>
 
-          {/* 분석 리포트 버튼 */}
           <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-            <button 
-              className="report-btn" 
-              onClick={() => setStep(100)}
-              style={{ padding: '10px 20px', borderRadius: '20px', border: 'none', backgroundColor: '#6c5ce7', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}
-            >
+            <button className="report-btn" onClick={() => setStep(100)} style={{ padding: '10px 20px', borderRadius: '20px', border: 'none', backgroundColor: '#6c5ce7', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}>
               일기 분석 리포트 보기
             </button>
           </div>
@@ -137,7 +169,6 @@ const DiaryMain = ({ userName, onLogout }) => {
           </div>
         </>
       ) : step === 100 ? (
-        /* 리포트 화면 (step 100) */
         <div className="step-container report-view">
           <div className="step-header">
             <h3>일기 분석 리포트</h3>
@@ -149,17 +180,11 @@ const DiaryMain = ({ userName, onLogout }) => {
               <hr />
               <p>📅 총 작성한 일기: <strong>{totalCount}개</strong></p>
               <p> 최근 자주 느낀 감정: <span style={{fontSize: '24px'}}>{mostCommonEmotion}</span></p>
-              <div style={{ marginTop: '20px', padding: '10px', backgroundColor: '#f1f2f6', borderRadius: '10px' }}>
-                <p style={{ fontSize: '14px', color: '#666' }}>
-                  {totalCount > 0 ? "꾸준히 기록하는 모습이 멋져요! 🚀" : "첫 일기를 작성하고 분석을 시작해보세요!"}
-                </p>
-              </div>
             </div>
             <button className="finish-btn" style={{ marginTop: '20px' }} onClick={() => setStep(0)}>메인으로 돌아가기</button>
           </div>
         </div>
       ) : (
-        /* 일기 작성 단계 (step 1 ~ 6) */
         <div className="step-container">
           <div className="step-header">
             <span>{step} / 6 단계</span>
@@ -216,12 +241,38 @@ const DiaryMain = ({ userName, onLogout }) => {
             </div>
           )}
 
+          {/* 3. 동그라미 제거한 Step 4 */}
           {step === 4 && (
             <div className="step-content">
-              <h3>시간 흐름에 따른 기록</h3>
-              <textarea placeholder="아침, 점심, 저녁에 어떤 일이 있었나요?" 
-                value={diaryData.timeLine} onChange={(e)=>setDiaryData({...diaryData, timeLine: e.target.value})} />
-              <div className="nav-btns">
+              <h3>시간 흐름 기록</h3>
+              <div className="timeline-container" style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                {[
+                  { id: 'period1', label: '기상 후 6시간' },
+                  { id: 'period2', label: '기상 후 12시간' },
+                  { id: 'period3', label: '기상 후 18시간' }
+                ].map((item) => (
+                  <div key={item.id} style={{ backgroundColor: '#e0e0e0', padding: '15px', borderRadius: '10px', textAlign: 'left' }}>
+                    <p style={{ margin: '0 0 10px 0', fontWeight: 'bold', fontSize: '15px', color: '#333' }}>{item.label}</p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <input 
+                        type="text" 
+                        placeholder="먹은 메뉴" 
+                        style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '6px' }}
+                        value={diaryData.timeLine[item.id].menu}
+                        onChange={(e) => handleTimelineChange(item.id, 'menu', e.target.value)}
+                      />
+                      <input 
+                        type="text" 
+                        placeholder="머문 장소" 
+                        style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '6px' }}
+                        value={diaryData.timeLine[item.id].place}
+                        onChange={(e) => handleTimelineChange(item.id, 'place', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="nav-btns" style={{ marginTop: '20px' }}>
                 <button onClick={() => setStep(3)}>이전</button>
                 <button onClick={() => setStep(5)}>다음</button>
               </div>
