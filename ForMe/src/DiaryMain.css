@@ -1,3 +1,5 @@
+/* DiaryMain.css 전체 코드 */
+
 .main-container {
   display: flex;
   flex-direction: column;
@@ -7,29 +9,28 @@
   background-color: #a1c4fd;
 }
 
+/* 헤더 영역 */
 .header {
   display: flex;
-  justify-content: space-between; /* 왼쪽-중앙-오른쪽 박스를 양 끝으로 배치 */
+  justify-content: space-between;
   align-items: center;
-  
-  width: 320px; /* 아래 달력 너비와 똑같이 맞춤 */
-  margin: 0 auto 20px auto; /* 헤더 전체를 화면 중앙에 둠 */
+  width: 320px;
+  margin: 0 auto 20px auto;
   height: 50px;
 }
 
-/* 양옆 박스의 너비를 똑같이 75px로 고정해서 중앙 글씨를 대칭으로 만듭니다. */
 .header-side-box {
   width: 75px; 
   display: flex;
-  justify-content: flex-end; /* 오른쪽 박스 내의 버튼은 오른쪽 끝으로 밀기 */
+  justify-content: flex-end;
 }
 
 .header h2 {
-  flex: 1; /* 남은 가운데 공간을 다 써서 글씨가 정중앙에 오게 함 */
+  flex: 1;
   text-align: center;
   margin: 0;
-  font-size: 1.8rem; /* 글씨가 너무 크면 한 줄에 안 담기니 살짝 조절 */
-  color: rgb(255, 255, 255);
+  font-size: 1.8rem;
+  color: white;
   white-space: nowrap;
 }
 
@@ -38,217 +39,13 @@
   border: none;
   padding: 5px 10px;
   border-radius: 10px;
-  color: rgb(0, 0, 0);
+  color: #333;
   cursor: pointer;
   font-size: 12px;
   white-space: nowrap;
 }
 
-.calendar-box {
-  background: rgb(255, 255, 255);
-  padding: 10px;
-  border-radius: 20px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-}
-
-.info-box { margin-top: 30px; text-align: center; }
-.preview { color: #666; font-style: italic; margin: 10px 0; }
-.no-record { color: #aaa; font-size: 14px; margin: 10px 0; }
-
-.write-button {
-  padding: 10px 30px;
-  border: none;
-  border-radius: 20px;
-  background: #4facfe;
-  color: rgb(155, 155, 155);
-  cursor: pointer;
-  font-weight: bold;
-}
-
-/* 모달 스타일 */
-.modal-overlay {
-  position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,0.5);
-  display: flex; justify-content: center; align-items: center;
-}
-
-.modal-content {
-  background: rgb(158, 158, 158);
-  padding: 30px;
-  border-radius: 20px;
-  width: 80%;
-  max-width: 400px;
-}
-
-textarea {
-  width: 100%;
-  height: 150px;
-  margin: 15px 0;
-  border: 1px solid #777777;
-  border-radius: 10px;
-  padding: 10px;
-  resize: none;
-  box-sizing: border-box;
-}
-
-.modal-buttons { display: flex; justify-content: space-around; }
-.save-btn { background: #4facfe; color: rgb(160, 159, 159); border: none; padding: 8px 25px; border-radius: 15px; cursor: pointer; }
-
-/* react-calendar 커스텀 */
-.react-calendar { border: none !important; width: 320px !important; border-radius: 15px; }
-
-/* 1. 요일(월, 화, 수...) 글자색 변경 */
-.react-calendar__month-view__weekdays {
-  color: #333; /* 진한 회색으로 변경 */
-  font-weight: bold;
-  text-decoration: none !important;
-}
-
-/* 2. 일반 날짜 숫자색 변경 */
-.react-calendar__tile {
-  color: #444 !important; /* 숫자를 더 진하게 */
-}
-
-/* 3. 토요일, 일요일 색상 (선택사항) */
-.react-calendar__month-view__days__day--neighboringMonth {
-  color: #ccc !important; /* 이전/다음 달 날짜는 흐리게 */
-}
-
-/* 4. 오늘 날짜나 선택된 날짜의 글자색 */
-.react-calendar__tile--active, 
-.react-calendar__tile--now {
-  color: rgb(255, 0, 0) !important; /* 배경이 파란색이니 글자는 흰색으로 */
-}
-
-/* 5. 요일 밑줄 제거 (간혹 기본 스타일로 생길 때가 있음) */
-abbr[title] {
-  text-decoration: none !important;
-}
-
-/* 1. 상단 내비게이션(연도, 월) 글자색 및 버튼 색상 */
-.react-calendar__navigation button {
-  color: #333 !important;      /* 진한 회색으로 변경 */
-  font-weight: bold;
-  font-size: 16px;
-  min-width: 44px;
-  background: none;
-}
-
-/* 2. 상단 버튼에 마우스 올렸을 때 배경 생기는 것 방지 (선택) */
-.react-calendar__navigation button:enabled:hover,
-.react-calendar__navigation button:enabled:focus {
-  background-color: #f0f0f0;
-  border-radius: 10px;
-}
-
-/* 3. 현재 보고 있는 연도/월 글자색 (중앙 버튼) */
-.react-calendar__navigation__label {
-  color: #333 !important;
-}
-
-/* 4. 화살표 버튼 ( < , > , << , >> ) 색상 */
-.react-calendar__navigation__arrow {
-  color: #333 !important;
-  font-size: 20px;
-}
-
-.step-container {
-  background: white;
-  width: 320px;
-  min-height: 450px;
-  border-radius: 20px;
-  padding: 20px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-  display: flex;
-  flex-direction: column;
-}
-
-.step-header {
-  display: flex;
-  justify-content: space-between;
-  color: #888;
-  font-size: 14px;
-  margin-bottom: 20px;
-}
-
-.step-content h3 {
-  margin-bottom: 20px;
-  color: #333;
-}
-
-.step-content input, .step-content textarea {
-  width: 100%;
-  padding: 12px;
-  margin-bottom: 15px;
-  border: 1px solid #eee;
-  border-radius: 10px;
-  box-sizing: border-box;
-}
-
-.step-content textarea {
-  height: 120px;
-  resize: none;
-}
-
-.step-content button {
-  width: 48%;
-  padding: 10px;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  margin: 1%;
-}
-
-.finish-btn {
-  background: #4facfe !important;
-  color: white;
-  font-weight: bold;
-}
-
-.emoji-group {
-  display: flex;
-  justify-content: space-between; /* 양 끝 간격을 일정하게 배치 */
-  align-items: center;
-  width: 100%;            /* 부모 너비(흰색 박스)를 꽉 채움 */
-  padding: 5px 0;         /* 위아래 여백 */
-}
-
-.emoji-btn {
-  /* 버튼 크기를 320px 너비에 6개가 들어가도록 최적화 */
-  width: 42px; 
-  height: 42px;
-  
-  font-size: 20px;        /* 이모지 크기를 살짝 줄임 */
-  background: #f8f9fa;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-  padding: 0;             /* 내부 여백 제거해서 크기 고정 */
-}
-
-.emoji-btn.active {
-  background: #fff3cd;
-  border-color: #ffda6a;
-  transform: scale(1.1);  /* 선택된 것만 살짝 강조 */
-}
-
-
-.nav-btns {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 20px;
-}
-
-.emoji-display {
-  font-size: 30px;
-  margin-bottom: 10px;
-}
-
+/* 펫 컨테이너 */
 .pet-container {
   background: white;
   width: 320px;
@@ -293,4 +90,251 @@ abbr[title] {
   height: 100%;
   background: linear-gradient(to right, #4facfe, #00f2fe);
   transition: width 0.5s ease-in-out;
+}
+
+/* 달력 박스 */
+.calendar-box {
+  background: white;
+  padding: 10px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.react-calendar {
+  border: none !important;
+  width: 320px !important;
+  border-radius: 15px;
+}
+
+.info-box {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.preview {
+  color: #555;
+  font-style: italic;
+  margin: 10px 0;
+  font-weight: 500;
+}
+
+.write-button {
+  padding: 10px 30px;
+  border: none;
+  border-radius: 20px;
+  background: white;
+  color: #4facfe;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* 단계별 입력 컨테이너 */
+.step-container {
+  background: white;
+  width: 320px;
+  min-height: 450px;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.step-header {
+  display: flex;
+  justify-content: space-between;
+  color: #888;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.step-content h3 {
+  margin-bottom: 20px;
+  color: #333;
+}
+
+/* 글자가 하얀색으로 나오는 문제 해결: 모든 input과 textarea 글자색 지정 */
+.step-content input, 
+.step-content textarea {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: #333 !important; /* 글자색을 진한 회색으로 강제 설정 */
+  font-size: 15px;
+}
+
+.step-content textarea {
+  height: 120px;
+  resize: none;
+}
+
+/* 네비게이션 버튼 */
+.nav-btns {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto; /* 하단 배치 */
+  padding-top: 20px;
+}
+
+.nav-btns button {
+  width: 48%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background-color: #f1f1f1;
+  color: #666;
+  font-weight: bold;
+}
+
+.finish-btn {
+  background: #4facfe !important;
+  color: white !important;
+}
+
+/* 이모지 그룹 */
+.emoji-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 5px 0;
+  margin-bottom: 10px;
+}
+
+.emoji-btn {
+  width: 42px; 
+  height: 42px;
+  font-size: 20px;
+  background: #f8f9fa;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.emoji-btn.active {
+  background: #fff3cd;
+  border-color: #ffda6a;
+  transform: scale(1.1);
+}
+
+/* 요약 문장 스타일 (Step 5 전용) */
+.summary-box {
+  color: #333;
+  font-weight: 500;
+}
+
+.summary-box input {
+  margin-bottom: 0 !important; /* 문장 정렬을 위해 마진 제거 */
+  border-bottom: 2px solid #6c5ce7 !important;
+  border-radius: 0 !important;
+}
+
+/* 달력 내부 텍스트 색상들 */
+.react-calendar__month-view__weekdays {
+  color: #333;
+  font-weight: bold;
+}
+
+.react-calendar__tile {
+  color: #333 !important;
+}
+
+.react-calendar__navigation button {
+  color: #333 !important;
+}
+
+.react-calendar__tile--active {
+  background: #4facfe !important;
+  color: white !important;
+}
+
+/* 모달 전체 배경 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6); /* 어둡게 처리 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px); /* 배경 살짝 흐리게 (고급스러움) */
+}
+
+/* 모달 박스 */
+.modal-content {
+  background: white;
+  padding: 40px;
+  border-radius: 30px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  max-width: 320px;
+  width: 90%;
+  position: relative;
+}
+
+/* 통통 튀는 애니메이션 */
+.bounce-in {
+  animation: modalBounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modalBounce {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.modal-pet-visual {
+  font-size: 60px;
+  margin-bottom: 15px;
+}
+
+.modal-content h2 {
+  color: #6c5ce7;
+  margin-bottom: 10px;
+}
+
+.modal-msg {
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.modal-exp-badge {
+  display: inline-block;
+  background: #fff3f3;
+  color: #ff7675;
+  padding: 8px 15px;
+  border-radius: 20px;
+  font-weight: bold;
+  margin-bottom: 25px;
+  border: 2px solid #ff7675;
+}
+
+.modal-confirm-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 15px;
+  background-color: #6c5ce7;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.modal-confirm-btn:hover {
+  transform: translateY(-2px);
+  background-color: #5b4bc4;
 }
